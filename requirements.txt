@@ -1,0 +1,9 @@
+# Runtime dependencies for the name screening API.
+xgboost==3.4.1
+numpy==2.5.5
+scipy==1.18.1
+rapidfuzz==3.14.7
+arabnamer==0.1.3
+fastapi==0.168.1
+uvicorn==0.58.0
+uroman==1.3.1.1

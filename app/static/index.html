@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Name Screening · EGX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="egx-banner">
+    <img class="egx-cover" src="/static/assets/cover.png" alt="">
+    <p class="egx-login-heading" lang="ar" dir="rtl">نظام تكويد العملاء</p>
+    <a class="egx-brand" href="/" aria-label="EGX name screening home"><img src="/static/assets/egx-white.png" alt="EGX · The Egyptian Exchange · البورصة المصرية"></a>
+  </header>
+  <nav class="egx-nav" aria-label="Main navigation"><div class="nav-inner">
+    <span class="workspace-label"><span class="nav-mark" aria-hidden="true">▦</span> CLIENT CODING <span class="nav-divider"></span> Testing workspace</span>
+    <div class="nav-links"><button class="nav-tab active" data-mode="screen" aria-pressed="true">List screening</button><button class="nav-tab" data-mode="match" aria-pressed="false">Compare two names</button><a href="/docs" target="_blank" rel="noopener">API docs <span aria-hidden="true">↗</span></a></div>
+  </div></nav>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">CLIENT SERVICES <span>/</span> NAME VERIFICATION</div><h1>Name screening<span class="gold-dot">.</span></h1><p>Compare Arabic and English names in one place.</p></div><div class="service-status" role="status" id="service-status"><span class="status-dot"></span><span id="service-label">Connecting to service</span></div></div>
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><div class="step">01</div><div><h2 id="input-title">Screen against a list</h2><p id="input-subtitle">One application. Multiple blacklist names.</p></div></div>
+        <form id="screen-form"><fieldset id="form-fields">
+          <label for="application">Application name <span class="required">*</span></label>
+          <input id="application" name="application" placeholder="e.g. Mohammed Ali or محمد علي" maxlength="256" dir="auto" required autocomplete="off">
+          <p class="field-note">Enter the name as it appears on the passport or ID.</p>
+          <div id="screen-fields"><div class="label-line"><label for="blacklist">Blacklist names <span class="required">*</span></label><span class="input-format">JSON ARRAY</span></div>
+            <textarea id="blacklist" rows="8" spellcheck="false" aria-describedby="list-help" placeholder='[&#10;  "محمد علي",&#10;  "Mohammed Ali",&#10;  "Omar Khalil"&#10;]'></textarea>
+            <div class="field-note note-row"><span id="list-help">A list of names in square brackets. Up to 500 names.</span><span id="name-count"></span></div>
+          </div>
+          <div id="match-fields" hidden><label for="comparison">Blacklist name <span class="required">*</span></label><input id="comparison" placeholder="Enter the name to compare" maxlength="256" dir="auto" autocomplete="off"></div>
+          <div class="settings"><div class="setting-title">Matching preferences</div><div class="setting-grid"><div><div class="label-line"><label for="threshold">Review threshold</label><div class="threshold-value"><input id="threshold" type="number" min="0" max="100" step="1" value="85" aria-label="Review threshold"> <span>/ 100</span></div></div><input id="threshold-range" type="range" min="0" max="100" value="85" aria-label="Adjust review threshold"></div><div><label for="scorer">Comparison method</label><select id="scorer"><option value="full">Full name · recommended</option><option value="native">Original library · allows partial names</option></select></div></div><p class="field-note">Names scoring at or above the threshold are flagged for review.</p></div>
+          <div class="strategy-setting"><label for="strategy">Matching direction</label><select id="strategy"><option value="arabic">Compare in Arabic · English → Arabic</option><option value="english">Compare in English · Arabic → English variants</option></select><p class="field-note">English mode checks up to 100 variants per name. Unlisted Arabic parts use approximate transliteration.</p></div>
+          <div id="form-error" role="alert" class="error-box" hidden></div>
+          <div class="form-actions"><button id="submit-button" type="submit" class="primary-button"><span id="submit-label">Screen names</span><span aria-hidden="true">→</span></button><button type="button" id="example-button" class="text-button">Load example</button><button type="button" id="clear-button" class="text-button clear-button">Clear</button></div>
+        </fieldset></form>
+      </section>
+      <section class="panel results-panel" aria-labelledby="results-title" aria-busy="false">
+        <div class="panel-heading results-heading"><div class="step">02</div><div><h2 id="results-title">Screening results</h2><p id="results-subtitle" role="status" aria-live="polite">Your results will appear here.</p></div><button id="export-button" class="export-button" disabled>↓ Export JSON</button></div>
+        <div id="empty-state" class="empty-state"><div class="empty-art" aria-hidden="true"><span class="name-glyph ar-glyph">ع</span><svg viewBox="0 0 32 32" fill="none"><path d="M6 11h20m-5-5 5 5-5 5M26 23H6m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="name-glyph">A</span></div><h3>Bring both languages together</h3><p>Enter an application name and a list to check.<br>See similarity scores and review candidates side by side.</p><button type="button" class="text-button" id="empty-example">Try an example <span aria-hidden="true">↗</span></button></div>
+        <div id="loading-state" class="empty-state" hidden><div class="spinner" aria-hidden="true"></div><h3>Checking names…</h3><p>Preparing your comparison results.</p></div>
+        <div id="results-content" hidden>
+          <div class="run-context"><span>APPLICATION</span><strong id="result-application" dir="auto"></strong><small id="result-canonical" dir="auto"></small></div>
+          <div class="summary-grid"><div><span>Names checked</span><strong id="total-count">0</strong></div><div><span>Review candidates</span><strong id="candidate-count" class="gold-text">0</strong></div><div><span>Unresolved</span><strong id="unresolved-count">0</strong></div><div><span>Processing time</span><strong id="processing-time">0 <small>ms</small></strong></div></div>
+          <div class="results-toolbar"><div class="filters" role="group" aria-label="Filter results"><button class="filter active" data-filter="all" aria-pressed="true">All results</button><button class="filter" data-filter="candidate" aria-pressed="false">Candidates</button><button class="filter" data-filter="unresolved" aria-pressed="false">Unresolved</button></div><span id="result-method"></span></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Blacklist name</th><th scope="col">Similarity</th><th scope="col">Result</th></tr></thead><tbody id="results-body"></tbody></table></div>
+          <p id="no-filter-results" class="no-filter-results" hidden>No results in this view.</p>
+          <div class="result-footer"><span class="legend-dot"></span> Select a name to see the Arabic comparison.</div>
+        </div>
+        <div class="review-note"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-10v1"/></svg><p>Similarity supports review. A name match alone does not confirm a person’s identity.</p></div>
+      </section>
+    </div>
+    <section class="panel variants-panel" aria-labelledby="variants-title">
+      <div class="panel-heading"><div class="step">03</div><div><h2 id="variants-title">Arabic → English spellings</h2><p>Explore dictionary alternatives, with approximate transliteration for unknown name parts.</p></div></div>
+      <div class="variants-layout"><form id="variant-form"><fieldset id="variant-fields">
+        <label for="variant-name">Arabic name</label><input id="variant-name" dir="auto" maxlength="256" placeholder="أحمد خالد محمد حرحش" required autocomplete="off">
+        <div class="variant-controls"><div><label for="variant-limit">Maximum combinations</label><input id="variant-limit" type="number" min="1" max="1000" step="1" value="100" required></div><button class="primary-button" id="variant-submit" type="submit">Generate spellings →</button></div>
+        <p class="field-note">Up to 1,000 combinations. These are available alternatives, not every possible passport spelling or a confidence ranking.</p>
+        <div class="error-box" id="variant-error" role="alert" hidden></div>
+      </fieldset></form>
+      <div class="variant-results"><p id="variant-summary" role="status" aria-live="polite">Enter an Arabic name to explore its English spellings.</p><div id="variant-output" hidden><div id="variant-parts"></div><p id="variant-note" class="variant-note"></p><details><summary>Show generated full names</summary><ol id="variant-list"></ol></details><button id="variant-export" type="button" class="export-button">↓ Export spellings JSON</button></div></div></div>
+    </section>
+    <footer><span>EGX <span class="footer-separator">/</span> Client coding · Name screening</span><span>Arabic & English <span class="footer-separator">·</span> Local testing workspace</span></footer>
+  </main>
+</body></html>
